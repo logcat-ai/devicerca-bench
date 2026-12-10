@@ -1,0 +1,18 @@
+{
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "members": [ { "id": "m1", "label": "File 1" } ],
+  "conclusion": {
+    "state": "cause",
+    "basis": "decided_by_test",
+    "statement": "A configuration value set the timeout below the time the peer needs to answer.",
+    "mechanism": "configuration_error",
+    "locus": [ { "level": "member", "value": "File 1" }, { "level": "component", "value": "comp-gamma" } ],
+    "confidence": "high",
+    "candidate": "C1"
+  },
+  "candidates": [
+    { "id": "C1", "claim": "The timeout is set too low.", "rank": 1, "mechanism": "configuration_error" }
+  ]
+}

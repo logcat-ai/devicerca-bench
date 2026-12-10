@@ -1,0 +1,27 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.3.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "question": { "text": "Why did the device reboot?", "asks_cause": true, "asks": [{ "id": "q1", "text": "How many resets occurred?", "kind": "count" }] },
+  "framing": "capture",
+  "members": [{ "id": "m1", "label": "File 1", "state": "answered_in_part" }],
+  "conclusion": {
+    "state": "candidates",
+    "basis": "rivals_remain",
+    "statement": "Two causes remain.",
+    "locus": [{ "level": "component", "value": "comp-beta", "provenance": "printed" }, { "level": "function", "value": "release_buffer", "provenance": "stated" }],
+    "verified": "not_checked",
+    "rests_on": []
+  },
+  "candidates": [
+    { "id": "C1", "claim": "A buffer is read after it is freed.", "rank": 1, "tied": true, "standing": "untested" },
+    { "id": "C2", "claim": "A buffer is written past its end.", "rank": 1, "tied": true, "standing": "untested" }
+  ],
+  "tests": [],
+  "answers": [{ "ask": "q1", "state": "stated", "value": "2", "basis": "printed", "evidence": ["E1"] }],
+  "claims": [],
+  "evidence": [{ "id": "E1", "at": { "kind": "record", "ref": "frame 12", "record": 12, "numbering": "frame" }, "quote": "reset", "quote_state": "truncated" }],
+  "absences": [{ "id": "A1", "look": { "kind": "query", "ref": "query:x", "scope": "searched", "description": "search for a watchdog line", "result": "could_not_look" } }],
+  "coverage": [{ "member": "m1", "state": "complete" }]
+}

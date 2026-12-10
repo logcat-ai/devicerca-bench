@@ -1,0 +1,79 @@
+{
+  "$schema": "urn:rca-report:schema:0",
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "question": { "text": "Why does the later capture drop its connection when the earlier one does not?" },
+  "framing": "comparison",
+  "comparison_shape": "delta_regression",
+  "members": [
+    { "id": "m1", "label": "Capture A", "state": "answered", "digest": "sha256:0000000000000000000000000000000000000000000000000000000000001111" },
+    { "id": "m2", "label": "Capture B", "state": "answered_in_part" }
+  ],
+  "member_hypotheses": [
+    { "hypothesis": "The link drops on a timer expiry.", "member": "m1", "result": "refuted", "evidence": ["E3"] },
+    { "hypothesis": "The link drops on a timer expiry.", "member": "m2", "result": "not_examined" }
+  ],
+  "conclusion": {
+    "state": "candidates",
+    "statement": "The later capture drops its connection for one of two causes not yet told apart.",
+    "confidence": "low",
+    "verified": "checked",
+    "rests_on": ["F1"]
+  },
+  "candidates": [
+    { "id": "C1", "claim": "A retry budget runs out.", "rank": 1, "tied": true, "mechanism": "resource_exhaustion" },
+    { "id": "C2", "claim": "A peer stops answering.", "rank": 1, "tied": true, "mechanism": "external_condition" }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "claim": "The later capture records a connection reset the earlier one does not.",
+      "severity": "critical",
+      "confidence": "high",
+      "members": ["m1", "m2"],
+      "locus": [ { "level": "member", "value": "Capture B" }, { "level": "protocol", "value": "proto-x" } ],
+      "evidence": ["E1", "E2"]
+    }
+  ],
+  "claims": [
+    { "id": "findings[0].claim/s1", "text": "The later capture records a connection reset the earlier one does not.", "evidence": ["E1", "E2"] },
+    { "id": "direct_answer/s2", "text": "No reset appears in the earlier capture.", "evidence": [] }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "at": { "kind": "record", "member": "m2", "ref": "frame:42", "numbering": "frame", "record": 42 },
+      "description": "the reset",
+      "quote": "reset by peer",
+      "quote_state": "included"
+    },
+    {
+      "id": "E2",
+      "at": { "kind": "lines", "member": "m2", "ref": "events.txt:10-12", "path": "events.txt", "start": 10, "end": 12, "time": "2000-01-01T00:00:05Z" },
+      "quote_state": "not_held"
+    },
+    {
+      "id": "E3",
+      "at": { "kind": "derived", "member": "m1", "ref": "derived:timer summary", "name": "timer summary" },
+      "quote_state": "not_held"
+    }
+  ],
+  "absences": [
+    {
+      "id": "A1",
+      "term": "reset by peer",
+      "claim": "direct_answer/s2",
+      "look": { "kind": "query", "member": "m1", "ref": "query:whole_member", "scope": "whole_member", "description": "Searched the whole earlier capture for a reset.", "result": "none", "count": 0 }
+    },
+    {
+      "id": "A2",
+      "term": "timer expired",
+      "look": { "kind": "query", "member": "m2", "ref": "query:searched", "scope": "searched", "window": { "start": "2000-01-01T00:00:00Z", "end": "2000-01-01T00:01:00Z" }, "result": "could_not_look" }
+    }
+  ],
+  "coverage": [
+    { "member": "m1", "state": "complete" },
+    { "member": "m2", "state": "partial", "stops": ["The second half of the later capture was not read."] }
+  ]
+}

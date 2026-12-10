@@ -1,0 +1,82 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.2.0",
+  "producer": { "name": "example-producer", "version": "0.0.1" },
+  "disclosure": "full",
+  "question": {
+    "text": "Why did the service restart?",
+    "asks_cause": true,
+    "asks": [
+      { "id": "q-count", "text": "How many times did [component] restart?", "kind": "count" },
+      { "id": "q-time", "text": "When did the first restart start?", "kind": "time" },
+      { "id": "q-other", "text": "Which [identifier] did the restart name?" }
+    ]
+  },
+  "members": [
+    { "id": "m1", "label": "File 1", "name": "capture-a.log", "state": "answered" }
+  ],
+  "conclusion": {
+    "state": "cause",
+    "statement": "[the cause, in one sentence]",
+    "mechanism": "unclassified",
+    "locus": [ { "level": "process", "value": "proc-alpha" } ],
+    "candidate": "C1",
+    "claims": [ "K1" ],
+    "chain": [
+      {
+        "id": "S1",
+        "order": 1,
+        "role": "symptom",
+        "claim": "[what was observed to fail]",
+        "locus": [ { "level": "process", "value": "proc-alpha" } ],
+        "evidence": [ "E1" ]
+      },
+      {
+        "id": "S2",
+        "order": 2,
+        "role": "root",
+        "mechanism": "unclassified",
+        "locus": [ { "level": "process", "value": "proc-alpha" } ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "id": "C1",
+      "claim": "[the cause]",
+      "rank": 1,
+      "mechanism": "unclassified",
+      "evidence": [ "E1" ],
+      "claims": [ "K1" ]
+    }
+  ],
+  "findings": [
+    { "id": "F1", "claim": "[a finding]", "mechanism": "unclassified", "evidence": [ "E1" ] }
+  ],
+  "answers": [
+    { "ask": "q-count", "state": "stated", "value": "3", "evidence": [ "E1" ] },
+    { "ask": "q-time", "state": "not_determined" },
+    { "ask": "q-other", "state": "not_applicable" }
+  ],
+  "claims": [ { "id": "K1", "text": "[the cause, in one sentence]", "evidence": [ "E1" ] } ],
+  "evidence": [
+    { "id": "E1", "at": { "kind": "lines", "member": "m1", "ref": "capture-a.log:10-12", "start": 10, "end": 12 }, "quote_state": "not_held" }
+  ],
+  "fixes": [
+    {
+      "kind": "directional",
+      "change": "[the change, in words]",
+      "target": {
+        "kind": "config_value",
+        "locus": [ { "level": "document", "value": "[config file]" }, { "level": "setting", "value": "[key]" } ],
+        "before": "[old value]",
+        "after": "[new value]"
+      },
+      "upstream": [
+        { "kind": "commit", "ref": "0123456789abcdef", "codebase": "[project]" },
+        { "kind": "url", "ref": "https://example.com/c/1" },
+        { "kind": "change_number", "ref": "1" }
+      ]
+    }
+  ]
+}

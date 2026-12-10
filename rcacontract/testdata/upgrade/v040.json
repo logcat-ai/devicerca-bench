@@ -1,0 +1,35 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.4.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "framing": "comparison",
+  "comparison_shape": "delta_regression",
+  "members": [
+    { "id": "m1", "label": "File 1", "state": "answered" },
+    { "id": "m2", "label": "File 2", "state": "could_not_ask" }
+  ],
+  "member_hypotheses": [{ "hypothesis": "The new driver regressed.", "member": "m1", "result": "supported", "evidence": ["E1"] }],
+  "conclusion": {
+    "state": "cause",
+    "basis": "contradicted",
+    "statement": "The new driver regressed.",
+    "locus": [{ "level": "process", "value": "worker (pid 42)", "provenance": "printed" }],
+    "reported_at": [{ "level": "function", "value": "report_fault", "provenance": "stated" }],
+    "verified": "checked",
+    "rests_on": []
+  },
+  "candidates": [{ "id": "C1", "claim": "The new driver regressed.", "rank": 1, "standing": "consistent_with_tests" }],
+  "tests": [
+    { "id": "T1", "observation": "The value read at the driver's entry.", "between": ["C1"], "results": [{ "candidate": "C1", "result": "untested" }], "look": { "kind": "lines", "member": "m1", "ref": "File 1:3-4", "start": 3, "end": 4 } }
+  ],
+  "claims": [],
+  "evidence": [
+    { "id": "E1", "at": { "kind": "lines", "ref": "File 1:7", "start": 7 }, "quote": "driver probe failed", "quote_state": "included" },
+    { "id": "E2", "at": { "kind": "region", "member": "m2", "ref": "region 1", "address": "0x1000", "space": "physical", "length": 64 }, "quote_state": "not_held" },
+    { "id": "E3", "at": { "kind": "web", "ref": "a page", "url": "https://example.invalid/a", "title": "A page" }, "quote_state": "not_held" },
+    { "id": "E4", "at": { "kind": "computed", "ref": "computed:E4", "inputs": ["E1"] }, "quote_state": "not_held" }
+  ],
+  "absences": [],
+  "coverage": [{ "member": "m1", "state": "complete" }, { "member": "m2", "state": "not_read" }]
+}

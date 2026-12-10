@@ -1,0 +1,12 @@
+{
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "conclusion": {
+    "state": "undetermined",
+    "statement": "The files end before the failure, so they do not record its cause."
+  },
+  "candidates": [
+    { "id": "C1", "claim": "A resource is taken and never given back.", "rank": 1, "mechanism": "resource_leak" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.6.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "members": [ { "id": "m1", "label": "File 1" } ],
+  "conclusion": {
+    "state": "cause",
+    "basis": "unconfirmed",
+    "statement": "A configuration value set the timeout below the time the peer needs to answer.",
+    "mechanism": "configuration_error",
+    "locus": [ { "level": "member", "value": "File 1", "provenance": "printed" }, { "level": "component", "value": "comp-gamma", "provenance": "stated" } ],
+    "confidence": "medium",
+    "candidate": "C1"
+  },
+  "candidates": [
+    { "id": "C1", "claim": "The timeout is set too low.", "rank": 1, "mechanism": "configuration_error" }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:devicerca-bench:entrant-manifest:1",
+  "title": "DeviceRCA-Bench entrant manifest",
+  "description": "Submitted beside a container image. The runner gives the image, for each item, the item's question at /work/input/question.json, its capture files under /work/input/captures/ and the report schema at /work/input/report.schema.json, all read-only, and an empty /work/output; the image writes one report to /work/output/report.rca.json. Its only network route is the hosted model gateway named by DEVICERCA_GATEWAY_URL (and by ANTHROPIC_BASE_URL or AWS_ENDPOINT_URL_BEDROCK_RUNTIME for its endpoint's provider); it is given no credential, only placeholders the gateway replaces. Every item is run at least twice, each run bounded by a wall clock, and the gateway refuses every call once the submission reaches its spend ceiling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "system", "version", "image", "command", "models", "reasoning_setting", "endpoints", "resources", "licence", "contact"],
+  "properties": {
+    "contract": { "const": "devicerca-entrant/1" },
+    "system": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$", "description": "The column's name on the card." },
+    "version": { "type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$" },
+    "image": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*(?::[0-9]+)?(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)*@sha256:[0-9a-f]{64}$",
+      "description": "The image by digest alone; a tag beside the digest is refused. Its entrypoint, if any, must exec its arguments; it must carry bash, curl, getent, openssl, python3, sha256sum and timeout, which the egress canary runs inside it; and it must declare no VOLUME, which a run's confinement cannot bound, so an image declaring one is refused."
+    },
+    "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "The argv run per item." },
+    "models": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "enum": ["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5", "us.anthropic.claude-fable-5-2", "us.anthropic.claude-haiku-5-5", "us.anthropic.claude-opus-5-5", "us.anthropic.claude-sonnet-5-5", "us.openai.gpt-6-astra", "us.openai.gpt-6.2-astra", "us.openai.gpt-6.3-astra"]
+      },
+      "description": "Every model id the entrant's requests carry; each must be served by the declared endpoint's provider. The gateway refuses any other."
+    },
+    "reasoning_setting": {
+      "type": "string", "pattern": "^[a-z0-9][a-z0-9 ._-]{0,31}$",
+      "description": "The reasoning setting the entrant runs its models at, as its command sets it (a model's highest documented effort level, or what a product ships with). Every run records it and the card prints it beside the column."
+    },
+    "endpoints": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": { "type": "string", "pattern": "^(api\\.anthropic\\.com|bedrock-runtime\\.[a-z]{2}(-[a-z]+)+-[0-9]\\.amazonaws\\.com)$" },
+      "description": "The one model endpoint the entrant calls, through the gateway."
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpus", "memory_gib", "scratch_gib", "pids"],
+      "properties": {
+        "cpus": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "memory_gib": { "type": "integer", "minimum": 1, "maximum": 24 },
+        "scratch_gib": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Each of the in-memory /tmp and /var/tmp; twice this must be under memory_gib." },
+        "pids": { "type": "integer", "minimum": 64, "maximum": 4096 }
+      }
+    },
+    "licence": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$", "description": "An SPDX identifier." },
+    "contact": { "type": "string", "format": "email" }
+  }
+}

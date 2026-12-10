@@ -1,0 +1,2103 @@
+{
+  "$defs": {
+    "Absence": {
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "description": "A claim id: the id of one entry of claims, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "description": "The absence's id, unique in the list.",
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/QueryLocator",
+          "description": "The query behind this absence."
+        },
+        "result": {
+          "$ref": "#/$defs/QueryResult",
+          "description": "What the query returned. Only no_match states the absence."
+        },
+        "term": {
+          "description": "The term searched for, absent where not stated.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "query",
+        "result"
+      ],
+      "type": "object"
+    },
+    "AddressSpace": {
+      "oneOf": [
+        {
+          "const": "physical",
+          "description": "A physical memory address."
+        },
+        {
+          "const": "virtual",
+          "description": "A virtual memory address."
+        }
+      ],
+      "type": "string"
+    },
+    "Answer": {
+      "additionalProperties": false,
+      "else": {
+        "not": {
+          "required": [
+            "basis"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "stated"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/AnswerBasis",
+          "description": "How the value is known. Required with a stated answer, and written with no other."
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "state": {
+          "$ref": "#/$defs/AnswerState",
+          "description": "What the report says of the subquestion."
+        },
+        "subquestion": {
+          "description": "A subquestion id: the id of one entry of subquestions, never prose or another list's id.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The answer, under its subquestion's kind: a count an integer, a time HH:MM:SS with any fraction and Z or UTC where it is UTC, a value a number and its unit. Stated with a stated answer alone. A value is stated only where the artifacts contain it, or where it is computed from values the artifacts contain; any other answer is not determined.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subquestion",
+        "state"
+      ],
+      "then": {
+        "required": [
+          "basis"
+        ]
+      },
+      "type": "object"
+    },
+    "AnswerBasis": {
+      "oneOf": [
+        {
+          "const": "matched",
+          "description": "A passage the answer's evidence addresses contains the value."
+        },
+        {
+          "const": "computed",
+          "description": "The value was computed from values the artifacts contain, and the answer's evidence names that computation."
+        },
+        {
+          "const": "unverified",
+          "description": "The document shows neither a passage containing the value nor a computation giving it."
+        }
+      ],
+      "type": "string"
+    },
+    "AnswerKind": {
+      "oneOf": [
+        {
+          "const": "count",
+          "description": "A whole number of things, written as an integer."
+        },
+        {
+          "const": "time",
+          "description": "A time, written HH:MM:SS with any fraction, and Z or UTC where it is UTC."
+        },
+        {
+          "const": "identifier",
+          "description": "A name, id, code or other text, written as it occurs in the artifacts."
+        },
+        {
+          "const": "value",
+          "description": "A measurement: a number and its unit."
+        }
+      ],
+      "type": "string"
+    },
+    "AnswerState": {
+      "oneOf": [
+        {
+          "const": "stated",
+          "description": "The report states the answer as its value. A value is stated only where the artifacts contain it, or where it is computed from values the artifacts contain; any other answer is not determined."
+        },
+        {
+          "const": "not_determined",
+          "description": "The report searched for the answer and the artifacts do not give it."
+        },
+        {
+          "const": "not_applicable",
+          "description": "The subquestion does not apply to these artifacts."
+        }
+      ],
+      "type": "string"
+    },
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/ArtifactCoverage",
+          "description": "How much of the artifact the report read. Absent states nothing about what was read."
+        },
+        "digest": {
+          "description": "A digest of the artifact's bytes, so a reader can confirm it holds the same file.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "description": "The artifact's id, unique in the list. Other fields name an artifact by this id.",
+          "type": "string"
+        },
+        "label": {
+          "description": "A short name for display.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The artifact's file name, where the report states it.",
+          "type": "string"
+        },
+        "response": {
+          "$ref": "#/$defs/ArtifactResponse",
+          "description": "Whether the artifact returned what a comparison requested of it. Stated on comparisons."
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "ArtifactCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "state": {
+          "$ref": "#/$defs/CoverageState",
+          "description": "How much was read. It describes the reading, never what the artifact holds."
+        },
+        "unexamined": {
+          "description": "Short descriptions of what was not examined, or of what the artifact does not reach.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
+    "ArtifactHypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "hypothesis": {
+          "description": "The hypothesis weighed.",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/ArtifactHypothesisResult",
+          "description": "How this artifact weighed it."
+        }
+      },
+      "required": [
+        "hypothesis",
+        "artifact",
+        "result"
+      ],
+      "type": "object"
+    },
+    "ArtifactHypothesisResult": {
+      "oneOf": [
+        {
+          "const": "supported",
+          "description": "The evidence read from this artifact is consistent with the hypothesis."
+        },
+        {
+          "const": "refuted",
+          "description": "The evidence read from this artifact is inconsistent with the hypothesis."
+        },
+        {
+          "const": "not_examined",
+          "description": "This artifact was not examined for the hypothesis."
+        }
+      ],
+      "type": "string"
+    },
+    "ArtifactResponse": {
+      "oneOf": [
+        {
+          "const": "complete",
+          "description": "The artifact returned everything the comparison requested of it."
+        },
+        {
+          "const": "partial",
+          "description": "The artifact returned part of what the comparison requested of it."
+        },
+        {
+          "const": "unavailable",
+          "description": "The artifact could not be queried."
+        }
+      ],
+      "type": "string"
+    },
+    "Basis": {
+      "oneOf": [
+        {
+          "const": "test_decided",
+          "description": "At least one test outcome is consistent with the leading candidate, none falsifies it, and every other candidate is falsified or received a different verdict from a test that evaluated both."
+        },
+        {
+          "const": "competing_hypotheses",
+          "description": "At least one other candidate is not falsified and received the same verdict as the leading candidate from every test that evaluated both."
+        },
+        {
+          "const": "unconfirmed",
+          "description": "No other candidate remains, and no test outcome is consistent with the leading candidate."
+        },
+        {
+          "const": "contradicted",
+          "description": "A test outcome falsifies the leading candidate."
+        }
+      ],
+      "type": "string"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "claims": {
+          "description": "Each item is a claim id: the id of one entry of claims, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "hypothesis": {
+          "description": "The cause this candidate proposes.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The candidate's id, unique in the list.",
+          "type": "string"
+        },
+        "locus": {
+          "description": "Where the hypothesis places the cause, outermost first.",
+          "items": {
+            "$ref": "#/$defs/LocusStep"
+          },
+          "type": "array"
+        },
+        "mechanism": {
+          "$ref": "#/$defs/Mechanism",
+          "description": "The kind of fault the hypothesis names."
+        },
+        "rank": {
+          "description": "The candidate's rank, from 1. A falsified candidate may have none.",
+          "type": "integer"
+        },
+        "tied": {
+          "description": "The candidate shares its rank with another.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "hypothesis"
+      ],
+      "type": "object"
+    },
+    "ChainRole": {
+      "oneOf": [
+        {
+          "const": "symptom",
+          "description": "What was observed to fail."
+        },
+        {
+          "const": "proximate",
+          "description": "A step between the symptom and the root: caused by the step of the next order, causing the step of the order before it."
+        },
+        {
+          "const": "root",
+          "description": "The cause the chain starts from: the cause the conclusion states."
+        }
+      ],
+      "type": "string"
+    },
+    "ChainStep": {
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "description": "What happened at this step.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "description": "The step's id, unique in the chain.",
+          "type": "string"
+        },
+        "locus": {
+          "description": "Where this step sits, outermost first.",
+          "items": {
+            "$ref": "#/$defs/LocusStep"
+          },
+          "type": "array"
+        },
+        "mechanism": {
+          "$ref": "#/$defs/Mechanism",
+          "description": "The kind of fault at this step."
+        },
+        "order": {
+          "description": "The step's place in the chain, from 1 at the symptom. Each step is caused by the step of the next order, and the root's order is the highest.",
+          "type": "integer"
+        },
+        "role": {
+          "$ref": "#/$defs/ChainRole",
+          "description": "What this step is to the failure."
+        }
+      },
+      "required": [
+        "id",
+        "order"
+      ],
+      "type": "object"
+    },
+    "ChangeKind": {
+      "oneOf": [
+        {
+          "const": "code_change",
+          "description": "A change to source code."
+        },
+        {
+          "const": "config_value",
+          "description": "A change to a configuration value."
+        },
+        {
+          "const": "resource",
+          "description": "A change to a resource's size, limit or allocation."
+        },
+        {
+          "const": "dependency",
+          "description": "A change to a dependency: its version, or which one is used."
+        },
+        {
+          "const": "other",
+          "description": "A change no kind on this list fits."
+        }
+      ],
+      "type": "string"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "ComparisonShape": {
+      "oneOf": [
+        {
+          "const": "single",
+          "description": "One capture stands alone."
+        },
+        {
+          "const": "delta_regression",
+          "description": "A later capture fails where an earlier one did not."
+        },
+        {
+          "const": "delta_consistent",
+          "description": "The captures show the same behavior."
+        },
+        {
+          "const": "delta_divergent",
+          "description": "The captures differ without one being a regression of the other."
+        }
+      ],
+      "type": "string"
+    },
+    "ComputedLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "inputs": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "inputs_uncited": {
+          "description": "How many inputs no evidence item states.",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "computed",
+          "description": "A value computed from other evidence. It is no position in an artifact and is not verified."
+        },
+        "purpose": {
+          "description": "What the computation measures.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "A name for the computation. It states no position.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "type": "object"
+    },
+    "Conclusion": {
+      "additionalProperties": false,
+      "else": {
+        "not": {
+          "required": [
+            "reported_at"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "cause"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/Basis",
+          "description": "How the candidates were resolved. Stated with a cause or candidates."
+        },
+        "candidate": {
+          "description": "A candidate id: the id of one entry of candidates, never prose or another list's id.",
+          "type": "string"
+        },
+        "chain": {
+          "description": "The causal chain in order: the step of order 1, at the symptom, first, and each next order after it; the root, at most one, last.",
+          "items": {
+            "$ref": "#/$defs/ChainStep"
+          },
+          "type": "array"
+        },
+        "claims": {
+          "description": "Each item is a claim id: the id of one entry of claims, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "description": "How strongly the evidence supports the conclusion."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "locus": {
+          "description": "The location of the cause, outermost level first.",
+          "items": {
+            "$ref": "#/$defs/LocusStep"
+          },
+          "type": "array"
+        },
+        "mechanism": {
+          "$ref": "#/$defs/Mechanism",
+          "description": "The kind of fault the cause names."
+        },
+        "onset": {
+          "description": "When the failure began, where the artifacts state it.",
+          "type": "string"
+        },
+        "reported_at": {
+          "description": "Where the failure was reported, as distinct from the location of the cause: code whose only connection to the cause is that it wrote a record the artifacts contain, outermost first. A step here is not in locus. Stated with a cause alone; absent states nothing, and an empty list states none.",
+          "items": {
+            "$ref": "#/$defs/LocusStep"
+          },
+          "type": "array"
+        },
+        "rests_on": {
+          "description": "Each item is a finding id: the id of one entry of findings, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "state": {
+          "$ref": "#/$defs/ConclusionState",
+          "description": "How the investigation ended."
+        },
+        "statement": {
+          "description": "The conclusion in one or two sentences.",
+          "type": "string"
+        },
+        "verification": {
+          "$ref": "#/$defs/Verification",
+          "description": "Whether a separate step checked the report against its evidence."
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
+    "ConclusionState": {
+      "oneOf": [
+        {
+          "const": "cause",
+          "description": "The report commits to one cause. The basis states how the other candidates were resolved."
+        },
+        {
+          "const": "candidates",
+          "description": "The report ranks candidate causes and commits to none."
+        },
+        {
+          "const": "undetermined",
+          "description": "The artifacts do not record the cause."
+        },
+        {
+          "const": "no_fault",
+          "description": "The artifacts show nothing failing."
+        },
+        {
+          "const": "none",
+          "description": "No conclusion was reached or requested."
+        }
+      ],
+      "type": "string"
+    },
+    "Confidence": {
+      "oneOf": [
+        {
+          "const": "high",
+          "description": "The evidence supports it strongly."
+        },
+        {
+          "const": "medium",
+          "description": "The evidence supports it with gaps."
+        },
+        {
+          "const": "low",
+          "description": "The evidence supports it weakly."
+        }
+      ],
+      "type": "string"
+    },
+    "CoverageState": {
+      "oneOf": [
+        {
+          "const": "complete",
+          "description": "The artifact was read wherever the question needed it."
+        },
+        {
+          "const": "partial",
+          "description": "Part of the artifact the question needed was not read; unexamined, where present, lists which part."
+        },
+        {
+          "const": "not_read",
+          "description": "The artifact was not read."
+        }
+      ],
+      "type": "string"
+    },
+    "DerivedLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "kind": {
+          "const": "derived",
+          "description": "A position the document cannot state in a form a reader can resolve."
+        },
+        "name": {
+          "description": "What the position is called.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "A name for the position. It states no position a reader can resolve.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "type": "object"
+    },
+    "Disclosure": {
+      "oneOf": [
+        {
+          "const": "full",
+          "description": "Everything the report states, quotes and file names included."
+        }
+      ],
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Locator",
+          "description": "Where the cited text is."
+        },
+        "description": {
+          "description": "What the item shows.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "description": "The item's id, unique in the list.",
+          "type": "string"
+        },
+        "quote": {
+          "description": "The cited text. On a lines locator it is the artifact's own text, with one newline between lines; on any other kind it is the text read at that position.",
+          "type": "string"
+        },
+        "quote_state": {
+          "$ref": "#/$defs/QuoteState",
+          "description": "How much of the cited text the quote holds."
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "quote_state"
+      ],
+      "type": "object"
+    },
+    "Extensions": {
+      "additionalProperties": true,
+      "description": "Additions beyond this version, keyed by reverse domain name. The ai.logcat prefix is reserved.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+      },
+      "type": "object"
+    },
+    "Figure": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "description": "How strongly the evidence supports it."
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "label": {
+          "description": "What is measured.",
+          "type": "string"
+        },
+        "qualifier": {
+          "description": "What limits or scopes the measurement.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The measurement.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "artifacts": {
+          "description": "Each item is an artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "claim": {
+          "description": "What the finding asserts.",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "description": "How strongly the evidence supports it."
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "description": "The finding's id, unique in the list.",
+          "type": "string"
+        },
+        "locus": {
+          "description": "Where it sits, outermost first.",
+          "items": {
+            "$ref": "#/$defs/LocusStep"
+          },
+          "type": "array"
+        },
+        "mechanism": {
+          "$ref": "#/$defs/Mechanism",
+          "description": "The kind of fault it names, absent where it names none."
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "description": "The finding's weight."
+        }
+      },
+      "required": [
+        "id",
+        "claim"
+      ],
+      "type": "object"
+    },
+    "Fix": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Locator",
+          "description": "Where the change applies."
+        },
+        "change": {
+          "description": "The change: a patch or a description, as kind says.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "kind": {
+          "$ref": "#/$defs/FixKind",
+          "description": "How concrete the proposal is."
+        },
+        "target": {
+          "$ref": "#/$defs/FixTarget",
+          "description": "What the change changes."
+        },
+        "upstream": {
+          "description": "Existing upstream changes the report names as the fix. Absent names none.",
+          "items": {
+            "$ref": "#/$defs/UpstreamChange"
+          },
+          "type": "array"
+        },
+        "verdict": {
+          "$ref": "#/$defs/FixVerdict",
+          "description": "What checking the change against its source found."
+        }
+      },
+      "required": [
+        "kind",
+        "change"
+      ],
+      "type": "object"
+    },
+    "FixKind": {
+      "oneOf": [
+        {
+          "const": "diff",
+          "description": "A change written out as a patch."
+        },
+        {
+          "const": "directional",
+          "description": "A change described in words."
+        }
+      ],
+      "type": "string"
+    },
+    "FixTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "description": "The value the change sets. Stated for a configuration value alone.",
+          "type": "string"
+        },
+        "before": {
+          "description": "The value before the change, as the artifacts contain it. Stated for a configuration value alone.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ChangeKind",
+          "description": "The kind of change."
+        },
+        "locus": {
+          "description": "Where the change lands, outermost first.",
+          "items": {
+            "$ref": "#/$defs/LocusStep"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "FixVerdict": {
+      "oneOf": [
+        {
+          "const": "verified",
+          "description": "The change applies to the source it names."
+        },
+        {
+          "const": "withheld",
+          "description": "The change was checked and is not shown."
+        },
+        {
+          "const": "unverifiable",
+          "description": "The source the change names could not be checked."
+        }
+      ],
+      "type": "string"
+    },
+    "Framing": {
+      "oneOf": [
+        {
+          "const": "capture",
+          "description": "One capture, however many files it holds."
+        },
+        {
+          "const": "comparison",
+          "description": "Several captures compared."
+        }
+      ],
+      "type": "string"
+    },
+    "LinesLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "end": {
+          "description": "The last line, at least start; equal to start for one line.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "kind": {
+          "const": "lines",
+          "description": "Lines of an artifact as uploaded, numbered from 1."
+        },
+        "path": {
+          "description": "The entry inside a container artifact.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "The position as one string a person can read and quote.",
+          "type": "string"
+        },
+        "start": {
+          "description": "The first line, from 1.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "time": {
+          "description": "The time on the first line, where the records state one.",
+          "type": "string"
+        },
+        "time_end": {
+          "description": "The time on the last line, where the records state one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "Locator": {
+      "description": "Where something is, in the artifact's own numbering. kind says which definition applies.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/LinesLocator"
+        },
+        {
+          "$ref": "#/$defs/RecordLocator"
+        },
+        {
+          "$ref": "#/$defs/RegionLocator"
+        },
+        {
+          "$ref": "#/$defs/SourceLocator"
+        },
+        {
+          "$ref": "#/$defs/QueryLocator"
+        },
+        {
+          "$ref": "#/$defs/WebLocator"
+        },
+        {
+          "$ref": "#/$defs/ComputedLocator"
+        },
+        {
+          "$ref": "#/$defs/DerivedLocator"
+        }
+      ]
+    },
+    "LocusLevel": {
+      "oneOf": [
+        {
+          "const": "artifact",
+          "description": "One entry of artifacts."
+        },
+        {
+          "const": "process",
+          "description": "A process."
+        },
+        {
+          "const": "component",
+          "description": "A component within a process or system."
+        },
+        {
+          "const": "function",
+          "description": "A function."
+        },
+        {
+          "const": "subsystem",
+          "description": "A kernel subsystem."
+        },
+        {
+          "const": "file",
+          "description": "A source file."
+        },
+        {
+          "const": "package",
+          "description": "An application package."
+        },
+        {
+          "const": "thread",
+          "description": "A thread."
+        },
+        {
+          "const": "behaviour",
+          "description": "A behaviour of a process or thread."
+        },
+        {
+          "const": "endpoint",
+          "description": "A network endpoint."
+        },
+        {
+          "const": "protocol",
+          "description": "A network protocol."
+        },
+        {
+          "const": "flow",
+          "description": "A network flow."
+        },
+        {
+          "const": "protocol_layer",
+          "description": "A radio protocol layer."
+        },
+        {
+          "const": "procedure",
+          "description": "A radio procedure."
+        },
+        {
+          "const": "cause_code",
+          "description": "A cause code a protocol states."
+        },
+        {
+          "const": "bus",
+          "description": "A vehicle bus."
+        },
+        {
+          "const": "node",
+          "description": "A node on a vehicle bus."
+        },
+        {
+          "const": "signal",
+          "description": "A signal on a vehicle bus."
+        },
+        {
+          "const": "source",
+          "description": "A source of log records."
+        },
+        {
+          "const": "event",
+          "description": "An event a source records."
+        },
+        {
+          "const": "document",
+          "description": "A configuration document."
+        },
+        {
+          "const": "section",
+          "description": "A section of a configuration document."
+        },
+        {
+          "const": "setting",
+          "description": "A setting in a configuration document."
+        },
+        {
+          "const": "message",
+          "description": "A message a node sends on a vehicle bus."
+        },
+        {
+          "const": "database",
+          "description": "A database file as captured."
+        },
+        {
+          "const": "table",
+          "description": "A table in a database."
+        },
+        {
+          "const": "row",
+          "description": "A row of a database table."
+        },
+        {
+          "const": "ecu",
+          "description": "An electronic control unit a DLT trace names."
+        },
+        {
+          "const": "application",
+          "description": "An application on an electronic control unit."
+        },
+        {
+          "const": "context",
+          "description": "A logging context of an application."
+        },
+        {
+          "const": "path",
+          "description": "A routed path through a network, or a router or hop on it, where the cause lies on the route between the capture point and a destination rather than at either end."
+        }
+      ],
+      "type": "string"
+    },
+    "LocusProvenance": {
+      "oneOf": [
+        {
+          "const": "matched",
+          "description": "The name at this level occurs in the records the step's evidence cites or, for a process identified by its number, in other lines of the same capture."
+        },
+        {
+          "const": "asserted",
+          "description": "The report placed the cause at this level. The document does not state that the artifacts contain the name."
+        }
+      ],
+      "type": "string"
+    },
+    "LocusStep": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/LocusLevel",
+          "description": "What this step names."
+        },
+        "provenance": {
+          "$ref": "#/$defs/LocusProvenance",
+          "description": "How the value is known."
+        },
+        "value": {
+          "description": "The level's value. At the process level it is the process name followed by (pid N). At the artifact level it names one entry of artifacts by its id, name or label.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "value",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "Mechanism": {
+      "oneOf": [
+        {
+          "const": "use_after_free",
+          "description": "Memory used after it was released."
+        },
+        {
+          "const": "double_free",
+          "description": "The same memory released twice."
+        },
+        {
+          "const": "out_of_bounds_access",
+          "description": "A read or write past the bounds of a buffer or allocation."
+        },
+        {
+          "const": "null_dereference",
+          "description": "Use of a pointer or reference that was never set."
+        },
+        {
+          "const": "uninitialized_read",
+          "description": "A value read before anything wrote it."
+        },
+        {
+          "const": "reference_count_error",
+          "description": "A reference count that no longer matches its real holders."
+        },
+        {
+          "const": "pointer_provenance_violation",
+          "description": "Live memory freed or used through a pointer other than the one its allocation returned."
+        },
+        {
+          "const": "data_race",
+          "description": "The same data used by two threads without synchronization, at least one of them writing."
+        },
+        {
+          "const": "deadlock",
+          "description": "Two or more parties each waiting for something another one holds."
+        },
+        {
+          "const": "lock_discipline_violation",
+          "description": "Locks each taken legally on their own but wrongly together."
+        },
+        {
+          "const": "execution_context_violation",
+          "description": "An operation run in a context that does not allow it."
+        },
+        {
+          "const": "lock_contention",
+          "description": "Many parties queued on one lock, so work stalls without any cycle."
+        },
+        {
+          "const": "resource_exhaustion",
+          "description": "Demand for a limited resource exceeded the supply."
+        },
+        {
+          "const": "resource_leak",
+          "description": "A resource taken and never given back."
+        },
+        {
+          "const": "unbounded_wait",
+          "description": "A wait with no limit, ended only by a watchdog if at all."
+        },
+        {
+          "const": "scheduling_starvation",
+          "description": "Work ready to run kept off the processor, priority inversion included."
+        },
+        {
+          "const": "expensive_work_on_critical_path",
+          "description": "Costly work run synchronously on a path whose latency is the requirement, so the path is slow though nothing fails."
+        },
+        {
+          "const": "input_validation_failure",
+          "description": "Input from outside accepted without the check it needed."
+        },
+        {
+          "const": "arithmetic_error",
+          "description": "A calculation that overflowed, truncated or divided by zero."
+        },
+        {
+          "const": "state_machine_violation",
+          "description": "A change of state the design does not allow."
+        },
+        {
+          "const": "type_mismatch",
+          "description": "Within one build, code or data used as a type other than the one it is declared as (a function's signature, a structure, a cast)."
+        },
+        {
+          "const": "error_handling_omission",
+          "description": "An error returned and not handled, or a cleanup skipped."
+        },
+        {
+          "const": "missed_notification",
+          "description": "Work waiting for an event or signal that never reaches it."
+        },
+        {
+          "const": "hardware_fault",
+          "description": "Hardware that failed or reported an error it could not correct."
+        },
+        {
+          "const": "configuration_error",
+          "description": "Correct behavior for a configuration that was wrong."
+        },
+        {
+          "const": "binary_interface_mismatch",
+          "description": "A prebuilt binary compiled against a different version of a library's interface (layout, size, calling convention) than the one it runs against."
+        },
+        {
+          "const": "permission_violation",
+          "description": "An access refused, or allowed where it should not have been."
+        },
+        {
+          "const": "timing_violation",
+          "description": "A deadline or timeout missed where meeting it is the requirement."
+        },
+        {
+          "const": "external_condition",
+          "description": "A condition outside the system, which the system met rather than caused."
+        },
+        {
+          "const": "false_detection",
+          "description": "A sensor or detector that reported something that did not happen."
+        },
+        {
+          "const": "unclassified",
+          "description": "A cause no kind on this list fits."
+        }
+      ],
+      "type": "string"
+    },
+    "NextStep": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "text": {
+          "description": "The action.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "Numbering": {
+      "oneOf": [
+        {
+          "const": "frame",
+          "description": "A frame number as packet capture tools show it, from 1."
+        },
+        {
+          "const": "packet",
+          "description": "A packet's index in the file."
+        },
+        {
+          "const": "message",
+          "description": "A message's index in the file."
+        },
+        {
+          "const": "rowid",
+          "description": "A row's id in the named table."
+        },
+        {
+          "const": "printk_seq",
+          "description": "A kernel log record's sequence number."
+        },
+        {
+          "const": "topic_index",
+          "description": "A message's index within the named topic."
+        }
+      ],
+      "type": "string"
+    },
+    "Outcome": {
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "falsified"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "properties": {
+        "candidate": {
+          "description": "A candidate id: the id of one entry of candidates, never prose or another list's id.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "How the observation falsifies the candidate. Required when the verdict is falsified.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value observed for this candidate.",
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict",
+          "description": "What the observation did to this candidate."
+        }
+      },
+      "required": [
+        "candidate",
+        "verdict"
+      ],
+      "then": {
+        "properties": {
+          "reason": {
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "type": "object"
+    },
+    "Producer": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "QueryLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "bounded": {
+          "description": "The query stopped at a limit, so matches beyond it may exist.",
+          "type": "boolean"
+        },
+        "expression": {
+          "description": "What was searched for, stated so it can be repeated.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "kind": {
+          "const": "query",
+          "description": "A search over an artifact: what was searched and how far."
+        },
+        "match_count": {
+          "description": "How many matches the query returned.",
+          "type": "integer"
+        },
+        "ref": {
+          "description": "A name for the query. It states no position.",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/QueryScope",
+          "description": "How much of the artifact the query covered."
+        },
+        "window": {
+          "$ref": "#/$defs/Window",
+          "description": "The time range searched, where the query was limited to one."
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "expression",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "QueryResult": {
+      "oneOf": [
+        {
+          "const": "match",
+          "description": "The query returned at least one match."
+        },
+        {
+          "const": "no_match",
+          "description": "The query ran over its whole scope and returned no match. Only this result states an absence."
+        },
+        {
+          "const": "not_executed",
+          "description": "The query could not be run, so it states nothing about the artifact."
+        },
+        {
+          "const": "unknown",
+          "description": "The result is not known. A reader must not treat it as no match."
+        }
+      ],
+      "type": "string"
+    },
+    "QueryScope": {
+      "oneOf": [
+        {
+          "const": "whole_artifact",
+          "description": "The whole artifact."
+        },
+        {
+          "const": "searched",
+          "description": "The part, window or bounds the query names."
+        },
+        {
+          "const": "read",
+          "description": "Only what was read or sampled."
+        }
+      ],
+      "type": "string"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "subquestions": {
+          "description": "The requester's further questions, each answered at most once in answers.",
+          "items": {
+            "$ref": "#/$defs/Subquestion"
+          },
+          "type": "array"
+        },
+        "subquestions_cause": {
+          "description": "Whether a cause is requested: false states it is not, and absent states nothing.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "The question as the requester asked it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "QuoteState": {
+      "oneOf": [
+        {
+          "const": "verbatim",
+          "description": "The quote holds the cited text in full, character for character."
+        },
+        {
+          "const": "omitted",
+          "description": "The document holds no quote for this evidence. The text may exist at the locator."
+        },
+        {
+          "const": "truncated",
+          "description": "The quote holds part of the cited text."
+        }
+      ],
+      "type": "string"
+    },
+    "RecordLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "key": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The record's key columns, where the numbering needs them.",
+          "type": "object"
+        },
+        "kind": {
+          "const": "record",
+          "description": "A record of an artifact, in the artifact's own numbering."
+        },
+        "numbering": {
+          "$ref": "#/$defs/Numbering",
+          "description": "The numbering record is in."
+        },
+        "record": {
+          "description": "The record's number under numbering.",
+          "type": "integer"
+        },
+        "ref": {
+          "description": "The position as one string a person can read and quote.",
+          "type": "string"
+        },
+        "table": {
+          "description": "The table the record is in, where the numbering needs one.",
+          "type": "string"
+        },
+        "topic": {
+          "description": "The topic the record is in, where the numbering needs one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "record"
+      ],
+      "type": "object"
+    },
+    "RegionLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "description": "The region's first address, in hexadecimal with a 0x prefix.",
+          "pattern": "^0x[0-9a-fA-F]+$",
+          "type": "string"
+        },
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "kind": {
+          "const": "region",
+          "description": "A byte region of a memory image."
+        },
+        "length": {
+          "description": "The region's length in bytes.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The region's offset in its file.",
+          "type": "integer"
+        },
+        "path": {
+          "description": "The region's file inside a container artifact.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "The position as one string a person can read and quote.",
+          "type": "string"
+        },
+        "space": {
+          "$ref": "#/$defs/AddressSpace",
+          "description": "The address space address is in."
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "space",
+        "address",
+        "length"
+      ],
+      "type": "object"
+    },
+    "Severity": {
+      "oneOf": [
+        {
+          "const": "critical",
+          "description": "A failure that breaks the device or the user's task."
+        },
+        {
+          "const": "warning",
+          "description": "A problem that degrades behavior."
+        },
+        {
+          "const": "info",
+          "description": "Context worth knowing."
+        },
+        {
+          "const": "ok",
+          "description": "Working as expected."
+        }
+      ],
+      "type": "string"
+    },
+    "SourceLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "codebase": {
+          "description": "The repository or project.",
+          "type": "string"
+        },
+        "end": {
+          "description": "The last line, at least start; equal to start for one line.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "function": {
+          "description": "The function the lines are in.",
+          "type": "string"
+        },
+        "kind": {
+          "const": "source",
+          "description": "Lines of source code at a stated revision."
+        },
+        "path": {
+          "description": "The source file.",
+          "type": "string"
+        },
+        "ref": {
+          "description": "The position as one string a person can read and quote.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "The revision the lines are read at.",
+          "type": "string"
+        },
+        "start": {
+          "description": "The first line, from 1.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "codebase",
+        "revision",
+        "path",
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "Subquestion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The requester's id for this subquestion, unique in the list.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AnswerKind",
+          "description": "The form its answer takes."
+        },
+        "text": {
+          "description": "The subquestion as asked.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "type": "object"
+    },
+    "Test": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluates": {
+          "description": "Each item is a candidate id: the id of one entry of candidates, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "evidence": {
+          "description": "Each item is an evidence id: the id of one entry of evidence, never prose or another list's id.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "id": {
+          "description": "The test's id, unique in the list.",
+          "type": "string"
+        },
+        "observation": {
+          "description": "What was observed, stated so it can be repeated.",
+          "type": "string"
+        },
+        "outcomes": {
+          "description": "The verdict for each candidate the test decided or could not decide.",
+          "items": {
+            "$ref": "#/$defs/Outcome"
+          },
+          "type": "array"
+        },
+        "query": {
+          "$ref": "#/$defs/QueryLocator",
+          "description": "The query that made the observation."
+        }
+      },
+      "required": [
+        "id",
+        "evaluates",
+        "observation",
+        "outcomes"
+      ],
+      "type": "object"
+    },
+    "UpstreamChange": {
+      "additionalProperties": false,
+      "properties": {
+        "codebase": {
+          "description": "The repository or project the change is in, as the report names it.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/UpstreamKind"
+        },
+        "ref": {
+          "description": "The identifier as the report names it: the change's web address, a commit hash of 7 to 64 hexadecimal digits, or a change number.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "type": "object"
+    },
+    "UpstreamKind": {
+      "oneOf": [
+        {
+          "const": "url",
+          "description": "The change's web address, http or https, with no credentials in it."
+        },
+        {
+          "const": "commit",
+          "description": "A commit's hash, in hexadecimal digits, 7 to 64 of them."
+        },
+        {
+          "const": "change_number",
+          "description": "The number a code review system gives the change, in digits."
+        }
+      ],
+      "type": "string"
+    },
+    "Verdict": {
+      "oneOf": [
+        {
+          "const": "consistent",
+          "description": "The observed value satisfies the candidate's condition. The test failed to falsify the candidate; it does not confirm it."
+        },
+        {
+          "const": "falsified",
+          "description": "The observed value violates the candidate's condition. The outcome's reason states how."
+        },
+        {
+          "const": "inconclusive",
+          "description": "The test does not decide the candidate: no value was observed for it, or the value does not bear on its condition."
+        }
+      ],
+      "type": "string"
+    },
+    "Verification": {
+      "oneOf": [
+        {
+          "const": "checked",
+          "description": "A step separate from writing the report compared the report with the evidence it cites."
+        },
+        {
+          "const": "unchecked",
+          "description": "No separate step compared the report with the evidence it cites."
+        }
+      ],
+      "type": "string"
+    },
+    "WebLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "An artifact id: the id of one entry of artifacts, never prose or another list's id.",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "kind": {
+          "const": "web",
+          "description": "A web page."
+        },
+        "ref": {
+          "description": "The page, as one string a person can read and quote.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The page's title.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The page's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "url"
+      ],
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "An RCAfile: one root-cause analysis report, version 0.7.1 (development), saved as a .rca.json file. An absent field is not stated; an empty array states none. An unrecognised enum word reads as unknown.",
+  "properties": {
+    "$schema": {
+      "description": "The schema this document follows.",
+      "enum": [
+        "",
+        "https://rcafile.org/schema/0/rcafile.schema.json",
+        "urn:rca-report:schema:0"
+      ],
+      "type": "string"
+    },
+    "absences": {
+      "description": "Each query the report ran that returned nothing or could not run.",
+      "items": {
+        "$ref": "#/$defs/Absence"
+      },
+      "type": "array"
+    },
+    "answers": {
+      "description": "The report's answer to each subquestion.",
+      "items": {
+        "$ref": "#/$defs/Answer"
+      },
+      "type": "array"
+    },
+    "artifact_hypotheses": {
+      "description": "How each compared artifact weighed each hypothesis.",
+      "items": {
+        "$ref": "#/$defs/ArtifactHypothesis"
+      },
+      "type": "array"
+    },
+    "artifacts": {
+      "description": "Every input the report read, and how much of each.",
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "type": "array"
+    },
+    "candidates": {
+      "description": "Every cause the investigation weighed. A candidate's status is derived from the tests' outcomes and is not stored.",
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "type": "array"
+    },
+    "claims": {
+      "description": "Every asserting sentence of the report's text, with the evidence each cites.",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "type": "array"
+    },
+    "comparison_shape": {
+      "$ref": "#/$defs/ComparisonShape",
+      "description": "How the compared captures relate. Stated on a comparison."
+    },
+    "conclusion": {
+      "$ref": "#/$defs/Conclusion",
+      "description": "How the investigation ended. A reader treats an absent conclusion as one of unknown state."
+    },
+    "disclosure": {
+      "$ref": "#/$defs/Disclosure",
+      "description": "What the document carries of its report."
+    },
+    "evidence": {
+      "description": "Every cited item and its locator.",
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "type": "array"
+    },
+    "extensions": {
+      "$ref": "#/$defs/Extensions"
+    },
+    "figures": {
+      "description": "Headline measurements.",
+      "items": {
+        "$ref": "#/$defs/Figure"
+      },
+      "type": "array"
+    },
+    "findings": {
+      "description": "The structured assertions the report makes about the artifacts.",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "type": "array"
+    },
+    "fixes": {
+      "description": "Proposed changes, and what checking each found.",
+      "items": {
+        "$ref": "#/$defs/Fix"
+      },
+      "type": "array"
+    },
+    "framing": {
+      "$ref": "#/$defs/Framing",
+      "description": "Whether the investigation covered one capture or compared several."
+    },
+    "next_steps": {
+      "description": "Recommended actions.",
+      "items": {
+        "$ref": "#/$defs/NextStep"
+      },
+      "type": "array"
+    },
+    "producer": {
+      "$ref": "#/$defs/Producer",
+      "description": "The system that wrote the document."
+    },
+    "question": {
+      "$ref": "#/$defs/Question",
+      "description": "What the report was asked."
+    },
+    "spec_version": {
+      "description": "The version of this report format the document follows: write \"0.7.1\". Every reader refuses another major. A strict reader reads only the keys and words its own version defines; a lenient reader reads an earlier 0.x document through the upgrade to this version.",
+      "examples": [
+        "0.7.1"
+      ],
+      "pattern": "^0\\.([7-9]|[1-9][0-9]+)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    },
+    "tests": {
+      "description": "The observations that evaluated the candidates. The tests are the only record of a candidate being falsified.",
+      "items": {
+        "$ref": "#/$defs/Test"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "spec_version",
+    "producer",
+    "disclosure"
+  ],
+  "title": "RCAfile",
+  "type": "object"
+}

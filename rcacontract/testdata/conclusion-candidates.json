@@ -1,0 +1,15 @@
+{
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "conclusion": {
+    "state": "candidates",
+    "basis": "rivals_remain",
+    "statement": "The stall is one of two causes the files do not tell apart.",
+    "confidence": "low"
+  },
+  "candidates": [
+    { "id": "C1", "claim": "Many threads queue on one lock.", "rank": 1, "mechanism": "lock_contention" },
+    { "id": "C2", "claim": "Ready work is kept off the processor.", "rank": 2, "mechanism": "scheduling_starvation" }
+  ]
+}

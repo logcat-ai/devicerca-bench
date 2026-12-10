@@ -1,0 +1,31 @@
+{
+  "$schema": "urn:rca-report:schema:0",
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer", "version": "0.0.1" },
+  "disclosure": "full",
+  "question": { "text": "Why did the service restart?", "asks_cause": true },
+  "members": [
+    { "id": "m1", "label": "File 1", "name": "capture-a.log", "state": "answered" }
+  ],
+  "conclusion": {
+    "state": "cause",
+    "statement": "Two worker threads each held a lock the other waited for, and a watchdog restarted the service.",
+    "mechanism": "deadlock",
+    "locus": [
+      { "level": "member", "value": "File 1" },
+      { "level": "process", "value": "proc-alpha" },
+      { "level": "function", "value": "handle_event" }
+    ],
+    "onset": "2000-01-01T00:00:10Z",
+    "confidence": "medium"
+  },
+  "candidates": [
+    {
+      "id": "C1",
+      "claim": "Two worker threads wait on each other's locks.",
+      "rank": 1,
+      "mechanism": "deadlock",
+      "locus": [ { "level": "process", "value": "proc-alpha" } ]
+    }
+  ]
+}

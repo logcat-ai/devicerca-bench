@@ -1,0 +1,26 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.4.0",
+  "producer": { "name": "example-producer", "version": "0.0.1" },
+  "disclosure": "full",
+  "question": { "text": "Why did the service restart?", "asks_cause": true },
+  "members": [
+    { "id": "m1", "label": "File 1", "name": "capture-a.log", "state": "answered" }
+  ],
+  "conclusion": {
+    "state": "cause",
+    "statement": "[the cause, in one sentence]",
+    "mechanism": "unclassified",
+    "locus": [
+      { "level": "process", "value": "proc-alpha (pid 100)", "provenance": "printed" }
+    ],
+    "reported_at": [
+      { "level": "function", "value": "func_gamma", "provenance": "printed" }
+    ],
+    "claims": [ "K1" ]
+  },
+  "claims": [ { "id": "K1", "text": "[the cause, in one sentence]", "evidence": [ "E1" ] } ],
+  "evidence": [
+    { "id": "E1", "at": { "kind": "lines", "member": "m1", "ref": "capture-a.log:10-12", "start": 10, "end": 12 }, "quote_state": "not_held" }
+  ]
+}

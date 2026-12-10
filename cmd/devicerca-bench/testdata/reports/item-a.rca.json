@@ -1,0 +1,7 @@
+{
+  "$schema": "urn:rca-report:schema:0",
+  "spec_version": "0.1.0",
+  "producer": "example-producer",
+  "disclosure": "full",
+  "question": { "text": "Why did the service restart?", "asks_cause": true }
+}

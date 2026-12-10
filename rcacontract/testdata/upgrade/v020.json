@@ -1,0 +1,48 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.2.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "question": { "text": "Why did the device reboot?", "asks_cause": true, "asks": [{ "id": "q1", "text": "How many resets occurred?", "kind": "count" }] },
+  "framing": "capture",
+  "members": [{ "id": "m1", "label": "File 1", "name": "capture-a.log", "state": "answered" }],
+  "conclusion": {
+    "state": "cause",
+    "basis": "decided_by_test",
+    "statement": "A worker freed a buffer still queued for another worker.",
+    "mechanism": "use_after_free",
+    "locus": [{ "level": "member", "value": "File 1" }, { "level": "function", "value": "release_buffer" }],
+    "confidence": "high",
+    "verified": "checked",
+    "candidate": "C1",
+    "rests_on": ["F1"]
+  },
+  "candidates": [
+    { "id": "C1", "claim": "A buffer is read after it is freed.", "rank": 1, "standing": "consistent_with_tests", "tested_by": ["T1"], "evidence": ["E1"] },
+    { "id": "C2", "claim": "A buffer is written past its end.", "standing": "ruled_out_by_test", "tested_by": ["T1"], "ruled_out": { "by": "T1", "reason": "The faulting address lies inside the buffer." } },
+    { "id": "C3", "claim": "The memory part is failing.", "standing": "refuted", "ruled_out": { "reason": "No memory error is recorded.", "evidence": ["E2"] } }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "observation": "Where the faulting address lies against the buffer's bounds.",
+      "between": ["C1", "C2"],
+      "results": [{ "candidate": "C1", "result": "supported", "value": "offset 16 of 64" }, { "candidate": "C2", "result": "eliminated", "value": "offset 16 of 64" }],
+      "look": { "kind": "query", "ref": "query:read", "scope": "read", "description": "Read the fault record.", "result": "found", "bounded": true, "count": 3 },
+      "evidence": ["E1"]
+    }
+  ],
+  "findings": [{ "id": "F1", "claim": "The fault is at offset 16 of a 64 byte buffer.", "severity": "critical", "members": ["m1"], "evidence": ["E1"] }],
+  "answers": [{ "ask": "q1", "state": "stated", "value": "2", "evidence": ["E1"] }],
+  "claims": [{ "id": "K1", "text": "No memory error is recorded.", "evidence": [] }],
+  "evidence": [
+    { "id": "E1", "at": { "kind": "lines", "ref": "capture-a.log:10-11", "start": 10, "end": 11 }, "quote": "fault at 0x10\nbuffer freed", "quote_state": "included" },
+    { "id": "E2", "at": { "kind": "derived", "ref": "derived:E2", "name": "the fault record" }, "quote_state": "not_held" },
+    { "id": "E3", "at": { "kind": "source", "ref": "release.c:40" }, "quote_state": "not_held" }
+  ],
+  "absences": [{ "id": "A1", "term": "ecc error", "claim": "K1", "look": { "kind": "query", "member": "m1", "ref": "query:ecc", "scope": "whole_member", "result": "none" } }],
+  "coverage": [{ "member": "m1", "state": "partial", "stops": ["The file starts after the first reset."] }],
+  "next_steps": [{ "text": "Capture with tracing enabled.", "member": "m1" }],
+  "fixes": [{ "kind": "directional", "change": "Hold a reference while the buffer is queued.", "upstream": [{ "kind": "commit", "ref": "0123abc" }] }],
+  "figures": [{ "label": "Resets", "value": "2", "member": "m1" }]
+}

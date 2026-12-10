@@ -1,0 +1,29 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.6.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "members": [{ "id": "m1", "label": "File 1" }],
+  "conclusion": {
+    "state": "cause",
+    "basis": "unconfirmed",
+    "statement": "A structure was cast to the wrong type.",
+    "mechanism": "type_mismatch",
+    "verified": "checked",
+    "candidate": "C1",
+    "rests_on": [],
+    "chain": [
+      { "id": "S1", "order": 1, "role": "symptom", "claim": "The process aborted.", "locus": [{ "level": "process", "value": "worker (pid 42)", "provenance": "printed" }] },
+      { "id": "S2", "order": 2, "role": "root", "claim": "A structure was cast to the wrong type.", "mechanism": "type_mismatch" }
+    ]
+  },
+  "candidates": [{ "id": "C1", "claim": "A structure was cast to the wrong type.", "rank": 1, "standing": "untested" }],
+  "tests": [],
+  "claims": [],
+  "evidence": [
+    { "id": "E1", "at": { "kind": "region", "ref": "region 2" }, "quote_state": "not_held" },
+    { "id": "E2", "at": { "kind": "record", "ref": "row 9", "record": 9, "numbering": "rowid", "table": "events" }, "quote_state": "not_held" }
+  ],
+  "absences": [],
+  "coverage": [{ "member": "m1", "state": "partial", "stops": ["Only the first hour was read."] }]
+}

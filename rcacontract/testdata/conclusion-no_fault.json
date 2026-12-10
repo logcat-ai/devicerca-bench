@@ -1,0 +1,10 @@
+{
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "conclusion": {
+    "state": "no_fault",
+    "statement": "The restart was requested by an update and completed normally."
+  },
+  "candidates": []
+}

@@ -1,0 +1,8 @@
+{
+  "spec_version": "0.1.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "question": { "text": "Summarise the network activity.", "asks_cause": false },
+  "conclusion": { "state": "none" },
+  "candidates": []
+}

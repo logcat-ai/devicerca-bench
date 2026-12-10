@@ -1,0 +1,9 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.6.0",
+  "producer": { "name": "example-producer" },
+  "disclosure": "full",
+  "question": { "text": "Summarise the network activity.", "asks_cause": false },
+  "conclusion": { "state": "none" },
+  "candidates": []
+}

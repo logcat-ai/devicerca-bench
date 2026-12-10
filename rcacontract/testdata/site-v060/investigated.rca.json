@@ -1,0 +1,70 @@
+{
+  "$schema": "https://rcafile.org/schema/0/rcafile.schema.json",
+  "spec_version": "0.6.0",
+  "producer": { "name": "example-producer", "version": "0.0.1", "extensions": { "com.example.build": { "id": "build-0000" } } },
+  "disclosure": "full",
+  "question": { "text": "Why did the device reboot?", "asks_cause": true },
+  "framing": "capture",
+  "members": [
+    { "id": "m1", "label": "File 1", "name": "capture-a.log", "state": "answered" },
+    { "id": "m2", "label": "File 2", "name": "memory-image.bin", "state": "answered" }
+  ],
+  "conclusion": {
+    "state": "cause",
+    "basis": "decided_by_test",
+    "statement": "A worker freed a buffer still queued for another worker, which then read it.",
+    "mechanism": "use_after_free",
+    "locus": [
+      { "level": "member", "value": "File 1", "provenance": "printed" },
+      { "level": "component", "value": "comp-beta", "provenance": "printed" },
+      { "level": "function", "value": "release_buffer", "provenance": "stated" }
+    ],
+    "confidence": "high",
+    "verified": "checked",
+    "candidate": "C1",
+    "rests_on": ["F1", "F2"],
+    "extensions": { "com.example.review": { "reviewed": true } }
+  },
+  "candidates": [
+    { "id": "C1", "claim": "A buffer is read after it is freed.", "rank": 1, "standing": "consistent_with_tests", "mechanism": "use_after_free", "tested_by": ["T1"], "evidence": ["E1"] },
+    { "id": "C2", "claim": "A buffer is written past its end.", "standing": "ruled_out_by_test", "mechanism": "out_of_bounds_access", "tested_by": ["T1"], "ruled_out": { "by": "T1", "reason": "The faulting address lies inside the buffer." } },
+    { "id": "C3", "claim": "The memory part is failing.", "standing": "refuted", "mechanism": "hardware_fault", "ruled_out": { "reason": "No memory error is recorded.", "evidence": ["E4"] } }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "observation": "Where the faulting address lies against the buffer's bounds.",
+      "between": ["C1", "C2"],
+      "results": [
+        { "candidate": "C1", "result": "supported", "value": "offset 16 of 64" },
+        { "candidate": "C2", "result": "eliminated", "value": "offset 16 of 64" }
+      ],
+      "look": { "kind": "query", "member": "m2", "ref": "query:read", "scope": "read", "description": "Read the fault record and the buffer's allocation.", "result": "found", "bounded": true, "count": 3 },
+      "evidence": ["E1", "E2"]
+    }
+  ],
+  "findings": [
+    { "id": "F1", "claim": "The fault is at offset 16 of a 64 byte buffer freed one step earlier.", "severity": "critical", "confidence": "high", "members": ["m1"], "evidence": ["E1"] },
+    { "id": "F2", "claim": "The buffer was still queued when it was freed.", "severity": "warning", "evidence": ["E2", "E3"] }
+  ],
+  "claims": [
+    { "id": "K1", "text": "The fault is at offset 16 of a 64 byte buffer freed one step earlier.", "evidence": ["E1"] },
+    { "id": "K2", "text": "The buffer was still queued when it was freed.", "evidence": ["E2", "E3"] }
+  ],
+  "evidence": [
+    { "id": "E1", "at": { "kind": "lines", "member": "m1", "ref": "capture-a.log:120-121", "start": 120, "end": 121 }, "quote": "fault at buffer+16 …", "quote_state": "truncated" },
+    { "id": "E2", "at": { "kind": "region", "member": "m2", "ref": "region:memory-image.bin@0x1000+64", "path": "memory-image.bin", "address": "0x1000", "space": "virtual", "offset": 0, "length": 64 }, "quote_state": "not_held" },
+    { "id": "E3", "at": { "kind": "source", "ref": "example-os@rev-0000:src/example/worker.c:42", "codebase": "example-os", "revision": "rev-0000", "path": "src/example/worker.c", "start": 42, "end": 42, "function": "release_buffer" }, "quote_state": "included", "quote": "free(buf);" },
+    { "id": "E4", "at": { "kind": "web", "ref": "https://example.invalid/notes", "url": "https://example.invalid/notes", "title": "Example notes" }, "quote_state": "not_held" }
+  ],
+  "absences": [],
+  "coverage": [
+    { "member": "m1", "state": "complete" },
+    { "member": "m2", "state": "complete" }
+  ],
+  "next_steps": [ { "text": "Hold a reference to the buffer until the queue releases it.", "member": "m1" } ],
+  "fixes": [
+    { "at": { "kind": "source", "ref": "example-os@rev-0000:src/example/worker.c:42", "codebase": "example-os", "revision": "rev-0000", "path": "src/example/worker.c", "start": 42 }, "kind": "directional", "change": "Release the buffer from the queue's completion path only.", "verdict": "unverifiable" }
+  ],
+  "figures": [ { "label": "Faults", "value": "3", "member": "m1", "confidence": "high", "evidence": ["E1"] } ]
+}
